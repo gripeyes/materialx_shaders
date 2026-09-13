@@ -155,6 +155,7 @@ SHADER_NAME::update()
 
         if (!mTexture->update(get(fileAttr),
                               static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
+                              "auto",
                               wrapS,
                               wrapT,
                               true, // use default color

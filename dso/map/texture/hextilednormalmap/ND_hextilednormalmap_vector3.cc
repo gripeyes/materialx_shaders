@@ -117,6 +117,7 @@ ND_hextilednormalmap_vector3::update()
 
         if (!mTexture->update(get(fileAttr),
                               static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
+                              "raw",
                               wrapS,
                               wrapT,
                               true, // use default color
