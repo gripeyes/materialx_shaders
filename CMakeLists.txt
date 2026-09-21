@@ -79,7 +79,14 @@ if (NOT "" STREQUAL "$ENV{REZ_ICC_ROOT}")
 endif()
 
 set(CMAKE_BUILD_RPATH ${COMPILER_LIBRARY_DIR})
-set(CMAKE_INSTALL_RPATH $ORIGIN $ORIGIN/../lib64 ${COMPILER_LIBRARY_DIR})
+if(APPLE)
+    # Shader DSOs are installed in rdl2dso while their implementation
+    # libraries live in the sibling lib directory. $ORIGIN is ELF syntax and
+    # is not expanded by dyld.
+    set(CMAKE_INSTALL_RPATH "@loader_path" "@loader_path/../lib" ${COMPILER_LIBRARY_DIR})
+else()
+    set(CMAKE_INSTALL_RPATH $ORIGIN $ORIGIN/../lib64 ${COMPILER_LIBRARY_DIR})
+endif()
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
 # ===============================================
