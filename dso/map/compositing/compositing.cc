@@ -43,7 +43,7 @@ using namespace scene_rdl2::rdl2;
 
 // All compositing nodes have the same defaults
 #define IN_DEFAULT_FLOAT 0.0
-#define MIX_DEFAULT_FLOAT 1.0
+#define MIX_DEFAULT_FLOAT 0.0
 
 //
 // Configure the variants, starting with FG and BG
