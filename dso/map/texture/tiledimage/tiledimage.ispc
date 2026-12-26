@@ -112,15 +112,16 @@ sample(const uniform Map*            uniform map,
     }
 
 
-    varying float derivatives[4] = {0.f, 0.f, 0.f, 0.f};
-    derivatives[0] = getdSdx(state);
-    derivatives[2] = getdSdy(state);
-    derivatives[1] = -getdTdx(state);
-    derivatives[3] = -getdTdy(state);
-
     const varying Vec2f tiling = evalVec2f(map, tls, state, uvtilingAttr);
     const varying Vec2f offset = evalVec2f(map, tls, state, uvoffsetAttr);
-    varying Vec2f st = texcoordValue * tiling + offset;
+    varying Vec2f st = texcoordValue * tiling - offset;
+
+    varying float derivatives[4] = {0.f, 0.f, 0.f, 0.f};
+    derivatives[0] = getdSdx(state) * tiling.x;
+    derivatives[1] = -getdTdx(state) * tiling.y;
+    derivatives[2] = getdSdy(state) * tiling.x;
+    derivatives[3] = -getdTdy(state) * tiling.y;
+
     varying Col4f tx;
 
     if (me->mUdimTexture) {
