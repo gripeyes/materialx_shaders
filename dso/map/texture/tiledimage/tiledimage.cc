@@ -33,31 +33,37 @@ using namespace scene_rdl2::rdl2;
 #define IN_TYPE Float
 #define IN_DEFAULT IN_DEFAULT_FLOAT
 #define OUT_TYPE TYPE_RGB
+#define SOURCE_COLOR_SPACE "raw"
 
 #elif STRING_CMP(VARIANT,color3)
 #define IN_TYPE Color
 #define IN_DEFAULT Color(IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT)
 #define OUT_TYPE TYPE_RGB
+#define SOURCE_COLOR_SPACE "auto"
 
 #elif STRING_CMP(VARIANT,color4)
 #define IN_TYPE Rgba
 #define IN_DEFAULT Rgba(IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT)
 #define OUT_TYPE TYPE_RGBA
+#define SOURCE_COLOR_SPACE "auto"
 
 #elif STRING_CMP(VARIANT,vector2)
 #define IN_TYPE Vec2f
 #define IN_DEFAULT Vec2f(IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT)
 #define OUT_TYPE TYPE_RGB
+#define SOURCE_COLOR_SPACE "raw"
 
 #elif STRING_CMP(VARIANT,vector3)
 #define IN_TYPE Vec3f
 #define IN_DEFAULT Vec3f(IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT)
 #define OUT_TYPE TYPE_RGB
+#define SOURCE_COLOR_SPACE "raw"
 
 #elif STRING_CMP(VARIANT,vector4)
 #define IN_TYPE Vec4f
 #define IN_DEFAULT Vec4f(IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT, IN_DEFAULT_FLOAT)
 #define OUT_TYPE TYPE_VEC4F
+#define SOURCE_COLOR_SPACE "raw"
 
 #elif defined(VARIANT)
 #error VARIANT is set to an invalid value
@@ -209,6 +215,7 @@ SHADER_NAME::update()
                                       sLogEventRegistry,
                                       filename,
                                       static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
+                                      SOURCE_COLOR_SPACE,
                                       wrapS,
                                       wrapT,
                                       true, // use default color
@@ -234,6 +241,7 @@ SHADER_NAME::update()
 
             if (!mTexture->update(get(fileAttr),
                                   static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
+                                  SOURCE_COLOR_SPACE,
                                   wrapS,
                                   wrapT,
                                   true, // use default color
