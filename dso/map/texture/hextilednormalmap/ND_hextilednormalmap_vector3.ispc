@@ -111,16 +111,17 @@ sample(const uniform Map*            uniform map,
                  evalVec2f(map, tls, state, scalerangeAttr),
                  evalFloat(map, tls, state, offsetAttr),
                  evalVec2f(map, tls, state, offsetrangeAttr),
-                 Vec2f_ctor(getdSdx(state), -getdTdx(state)),
-                 Vec2f_ctor(getdSdy(state), -getdTdy(state)),
+                 Vec2f_ctor(getdSdx(state), getdTdx(state)) * tiling,
+                 Vec2f_ctor(getdSdy(state), getdTdy(state)) * tiling,
                  tiledData);
 
-    // For each coordinate, sample the texture
+    // For each coordinate, sample the texture. The t coordinate is flipped for OIIO,
+    // so its derivatives are negated.
     varying float d0[4] = {0.f, 0.f, 0.f, 0.f};
     d0[0] = tiledData.ddx[0].x;
-    d0[1] = tiledData.ddy[0].x;
-    d0[2] = tiledData.ddx[0].y;
-    d0[3] = tiledData.ddy[0].y;
+    d0[1] = -tiledData.ddx[0].y;
+    d0[2] = tiledData.ddy[0].x;
+    d0[3] = -tiledData.ddy[0].y;
     tiledData.coords[0].y = 1.0f - tiledData.coords[0].y;
     const varying Col4f tx0 = BASIC_TEXTURE_sample(me->mTexture,
                                                     tls, state,
@@ -129,9 +130,9 @@ sample(const uniform Map*            uniform map,
 
     varying float d1[4] = {0.f, 0.f, 0.f, 0.f};
     d1[0] = tiledData.ddx[1].x;
-    d1[1] = tiledData.ddy[1].x;
-    d1[2] = tiledData.ddx[1].y;
-    d1[3] = tiledData.ddy[1].y;
+    d1[1] = -tiledData.ddx[1].y;
+    d1[2] = tiledData.ddy[1].x;
+    d1[3] = -tiledData.ddy[1].y;
     tiledData.coords[1].y = 1.0f - tiledData.coords[1].y;
     const varying Col4f tx1 = BASIC_TEXTURE_sample(me->mTexture,
                                                     tls, state,
@@ -140,9 +141,9 @@ sample(const uniform Map*            uniform map,
 
     varying float d2[4] = {0.f, 0.f, 0.f, 0.f};
     d2[0] = tiledData.ddx[2].x;
-    d2[1] = tiledData.ddy[2].x;
-    d2[2] = tiledData.ddx[2].y;
-    d2[3] = tiledData.ddy[2].y;
+    d2[1] = -tiledData.ddx[2].y;
+    d2[2] = tiledData.ddy[2].x;
+    d2[3] = -tiledData.ddy[2].y;
     tiledData.coords[2].y = 1.0f - tiledData.coords[2].y;
     const varying Col4f tx2 = BASIC_TEXTURE_sample(me->mTexture,
                                                     tls, state,
