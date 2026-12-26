@@ -213,33 +213,34 @@ SHADER_NAME::sample(const Map* self,
                                        evalVec2f(me, scalerangeAttr, tls, state),
                                        evalFloat(me, offsetAttr, tls, state),
                                        evalVec2f(me, offsetrangeAttr, tls, state),
-                                       Vec2f(state.getdSdx(), -state.getdTdx()),
-                                       Vec2f(state.getdSdy(), -state.getdTdy()));
+                                       Vec2f(state.getdSdx(), state.getdTdx()) * tiling,
+                                       Vec2f(state.getdSdy(), state.getdTdy()) * tiling);
 
-    // For each coordinate, sample the texture
+    // For each coordinate, sample the texture. The t coordinate is flipped for OIIO,
+    // so its derivatives are negated.
     float d0[4];
     d0[0] = tiledData.ddx[0].x;
-    d0[1] = tiledData.ddy[0].x;
-    d0[2] = tiledData.ddx[0].y;
-    d0[3] = tiledData.ddy[0].y;
+    d0[1] = -tiledData.ddx[0].y;
+    d0[2] = tiledData.ddy[0].x;
+    d0[3] = -tiledData.ddy[0].y;
     tiledData.coords[0].y = 1.0f - tiledData.coords[0].y;
     Color4 tx0 = me->mTexture->sample(tls, state, tiledData.coords[0], d0);
     Vec3f tx0v = Vec3f(tx0.r, tx0.g, tx0.b);
 
     float d1[4];
     d1[0] = tiledData.ddx[1].x;
-    d1[1] = tiledData.ddy[1].x;
-    d1[2] = tiledData.ddx[1].y;
-    d1[3] = tiledData.ddy[1].y;
+    d1[1] = -tiledData.ddx[1].y;
+    d1[2] = tiledData.ddy[1].x;
+    d1[3] = -tiledData.ddy[1].y;
     tiledData.coords[1].y = 1.0f - tiledData.coords[1].y;
     Color4 tx1 = me->mTexture->sample(tls, state, tiledData.coords[1], d1);
     Vec3f tx1v = Vec3f(tx1.r, tx1.g, tx1.b);
 
     float d2[4];
     d2[0] = tiledData.ddx[2].x;
-    d2[1] = tiledData.ddy[2].x;
-    d2[2] = tiledData.ddx[2].y;
-    d2[3] = tiledData.ddy[2].y;
+    d2[1] = -tiledData.ddx[2].y;
+    d2[2] = tiledData.ddy[2].x;
+    d2[3] = -tiledData.ddy[2].y;
     tiledData.coords[2].y = 1.0f - tiledData.coords[2].y;
     Color4 tx2 = me->mTexture->sample(tls, state, tiledData.coords[2], d2);
     Vec3f tx2v = Vec3f(tx2.r, tx2.g, tx2.b);

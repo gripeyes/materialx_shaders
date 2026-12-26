@@ -123,7 +123,7 @@ MTLX_ATTR_DEFINE_BEGIN
     texcoordAttr = sceneClass.declareAttribute<Vec2f>("texcoord", FLAGS_BINDABLE, INTERFACE_GENERIC, {});
         sceneClass.setMetadata(texcoordAttr, "label", "Texture Coordinates");
     uvoffsetAttr = sceneClass.declareAttribute<Vec2f>("uvoffset", FLAGS_BINDABLE, INTERFACE_GENERIC, {});
-    uvtilingAttr = sceneClass.declareAttribute<Vec2f>("uvtiling", FLAGS_BINDABLE, INTERFACE_GENERIC, {});
+    uvtilingAttr = sceneClass.declareAttribute<Vec2f>("uvtiling", Vec2f(1.0f, 1.0f), FLAGS_BINDABLE, INTERFACE_GENERIC, {});
 MTLX_ATTR_DEFINE_END
 
 
@@ -294,15 +294,16 @@ SHADER_NAME::sample(const Map* self,
         texcoordValue = evalVec2f(me, texcoordAttr, tls, state);
     }
 
-    float derivatives[4];
-    derivatives[0] = state.getdSdx();
-    derivatives[2] = state.getdSdy();
-    derivatives[1] = -state.getdTdx();
-    derivatives[3] = -state.getdTdy();
-
     const Vec2f tiling = evalVec2f(me, uvtilingAttr, tls, state);
     const Vec2f offset = evalVec2f(me, uvoffsetAttr, tls, state);
-    Vec2f st = texcoordValue * tiling + offset;
+    Vec2f st = texcoordValue * tiling - offset;
+
+    float derivatives[4];
+    derivatives[0] = state.getdSdx() * tiling.x;
+    derivatives[1] = -state.getdTdx() * tiling.y;
+    derivatives[2] = state.getdSdy() * tiling.x;
+    derivatives[3] = -state.getdTdy() * tiling.y;
+
     Color4 tx;
 
     if (me->mUdimTexture) {
@@ -326,6 +327,9 @@ SHADER_NAME::sample(const Map* self,
                                       st,
                                       derivatives);
     } else {
+        // OIIO texture flip
+        st.y = 1.f - st.y;
+
         tx = me->mTexture->sample(tls,
                                   state,
                                   st,
