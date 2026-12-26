@@ -62,7 +62,7 @@ MTLX_ATTR_DECLARE_END
 MTLX_ATTR_DEFINE_BEGIN
     disableAttr = sceneClass.declareAttribute<Bool>("disable", 0, FLAGS_NONE, INTERFACE_GENERIC, {});
     inAttr = sceneClass.declareAttribute<IN_TYPE>("in", IN_DEFAULT, FLAGS_BINDABLE, INTERFACE_GENERIC, {});
-    maskAttr = sceneClass.declareAttribute<Float>("mask", 1.0, FLAGS_BINDABLE, INTERFACE_GENERIC, {});
+    maskAttr = sceneClass.declareAttribute<Float>("mask", 0.0, FLAGS_BINDABLE, INTERFACE_GENERIC, {});
 MTLX_ATTR_DEFINE_END
 
 //
