@@ -116,7 +116,7 @@ ND_hextilednormalmap_vector3::update()
         }
 
         if (!mTexture->update(get(fileAttr),
-                              static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
+                              ispc::TEXTURE_GAMMA_OFF, // normals are data
                               "raw",
                               wrapS,
                               wrapT,
@@ -176,7 +176,7 @@ ND_hextilednormalmap_vector3::sample(const Map* self,
 
     Vec3f B;
     if (me->mIspc.mBitangentUseDefault) {
-        B = normalize(cross(T, N));
+        B = normalize(cross(N, T));
     } else {
         B = evalVec3f(me, bitangentAttr, tls, state);
     }
