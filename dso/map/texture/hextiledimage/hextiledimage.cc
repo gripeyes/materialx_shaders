@@ -57,6 +57,7 @@ MTLX_ATTR_DECLARE_BEGIN
     AttributeKey<Bool> disableAttr;
     AttributeKey<IN_TYPE> defaultAttr;
     AttributeKey<String> fileAttr;
+    AttributeKey<String> sourceColorSpaceAttr;
     AttributeKey<Vec2f> texcoordAttr;
     AttributeKey<Float> falloffAttr;
     AttributeKey<Float> falloffcontrastAttr;
@@ -73,6 +74,8 @@ MTLX_ATTR_DEFINE_BEGIN
     disableAttr = sceneClass.declareAttribute<Bool>("disable", 0, FLAGS_NONE, INTERFACE_GENERIC, {});
     defaultAttr = sceneClass.declareAttribute<IN_TYPE>("default", IN_DEFAULT, FLAGS_BINDABLE, INTERFACE_GENERIC, {});
     fileAttr = sceneClass.declareAttribute<String>("file", FLAGS_NONE, INTERFACE_GENERIC, {});
+    sourceColorSpaceAttr = sceneClass.declareAttribute<String>(
+        "source_color_space", "auto", FLAGS_NONE, INTERFACE_GENERIC, {});
     texcoordAttr = sceneClass.declareAttribute<Vec2f>("texcoord", FLAGS_BINDABLE, INTERFACE_GENERIC, {});
         sceneClass.setMetadata(texcoordAttr, "label", "Texture Coordinates");
     falloffAttr = sceneClass.declareAttribute<Float>("falloff", 0.5f, FLAGS_BINDABLE, INTERFACE_GENERIC, {});
@@ -145,7 +148,7 @@ SHADER_NAME::update()
     moonray::shading::WrapType wrapT = moonray::shading::WrapType::Periodic;
 
     // Update BasicTexture and make sure it is valid
-    if (hasChanged(fileAttr)) {
+    if (hasChanged(fileAttr) || hasChanged(sourceColorSpaceAttr)) {
         std::string errorStr;
 
         if (!mTexture) {
@@ -155,7 +158,7 @@ SHADER_NAME::update()
 
         if (!mTexture->update(get(fileAttr),
                               static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
-                              "auto",
+                              get(sourceColorSpaceAttr),
                               wrapS,
                               wrapT,
                               true, // use default color

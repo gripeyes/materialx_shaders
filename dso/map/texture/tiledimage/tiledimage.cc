@@ -91,6 +91,7 @@ MTLX_ATTR_DECLARE_BEGIN
     AttributeKey<Bool> disableAttr;
     AttributeKey<IN_TYPE> defaultAttr;
     AttributeKey<String> fileAttr;
+    AttributeKey<String> sourceColorSpaceAttr;
     AttributeKey<Int> filtertypeAttr;
     AttributeKey<Int> frameendactionAttr;
     AttributeKey<Int> frameoffsetAttr;
@@ -104,6 +105,8 @@ MTLX_ATTR_DEFINE_BEGIN
     disableAttr = sceneClass.declareAttribute<Bool>("disable", 0, FLAGS_NONE, INTERFACE_GENERIC, {});
     defaultAttr = sceneClass.declareAttribute<IN_TYPE>("default", IN_DEFAULT, FLAGS_BINDABLE, INTERFACE_GENERIC, {});
     fileAttr = sceneClass.declareAttribute<String>("file", FLAGS_NONE, INTERFACE_GENERIC, {});
+    sourceColorSpaceAttr = sceneClass.declareAttribute<String>(
+        "source_color_space", SOURCE_COLOR_SPACE, FLAGS_NONE, INTERFACE_GENERIC, {});
     filtertypeAttr = sceneClass.declareAttribute<Int>("filtertype", 0, FLAGS_ENUMERABLE, INTERFACE_GENERIC, {});
         sceneClass.setEnumValue(filtertypeAttr, 0, "closest");
         sceneClass.setEnumValue(filtertypeAttr, 2, "cubic");
@@ -196,7 +199,7 @@ SHADER_NAME::update()
     moonray::shading::WrapType wrapT = moonray::shading::WrapType::Periodic;
 
     // Update BasicTexture and make sure it is valid
-    if (hasChanged(fileAttr)) {
+    if (hasChanged(fileAttr) || hasChanged(sourceColorSpaceAttr)) {
         std::string errorStr;
 
         std::string filename = get(fileAttr);
@@ -215,7 +218,7 @@ SHADER_NAME::update()
                                       sLogEventRegistry,
                                       filename,
                                       static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
-                                      SOURCE_COLOR_SPACE,
+                                      get(sourceColorSpaceAttr),
                                       wrapS,
                                       wrapT,
                                       true, // use default color
@@ -241,7 +244,7 @@ SHADER_NAME::update()
 
             if (!mTexture->update(get(fileAttr),
                                   static_cast<ispc::TEXTURE_GammaMode>(3), // auto gamma correction
-                                  SOURCE_COLOR_SPACE,
+                                  get(sourceColorSpaceAttr),
                                   wrapS,
                                   wrapT,
                                   true, // use default color
