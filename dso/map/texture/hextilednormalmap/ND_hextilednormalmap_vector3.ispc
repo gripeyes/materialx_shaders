@@ -86,16 +86,17 @@ sample(const uniform Map*            uniform map,
         N = evalVec3f(map, tls, state, normalAttr);
     }
 
+    varying float side = 1.f;
     varying Vec3f T;
     if (me->mTangentUseDefault) {
-        T = normalize(getdPds(state));
+        T = getNormalMapTangent(tls, state, side);
     } else {
         T = evalVec3f(map, tls, state, tangentAttr);
     }
 
     varying Vec3f B;
     if (me->mBitangentUseDefault) {
-        B = normalize(cross(N, T));
+        B = side * normalize(cross(N, T));
     } else {
         B = evalVec3f(map, tls, state, bitangentAttr);
     }

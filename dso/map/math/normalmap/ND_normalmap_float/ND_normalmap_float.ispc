@@ -40,17 +40,17 @@ sample(const uniform Map *            uniform  map,
         N = evalNormalAttr(map, tls, state);
     }
 
+    varying float side = 1.f;
     varying Vec3f T;
     if (me->mTangentUseDefault) {
-        T = getdPds(state);
-        T = normalize(T);
+        T = getNormalMapTangent(tls, state, side);
     } else {
         T = evalTangentAttr(map, tls, state);
     }
 
     varying Vec3f B;
     if (me->mBitangentUseDefault) {
-        B = normalize(cross(N, T));
+        B = side * normalize(cross(N, T));
     } else {
         B = evalBitangentAttr(map, tls, state);
     }

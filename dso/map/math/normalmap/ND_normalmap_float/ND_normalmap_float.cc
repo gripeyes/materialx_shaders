@@ -68,16 +68,17 @@ ND_normalmap_float::sample(const Map* self, moonray::shading::TLState *tls,
         N = evalVec3f(me, normalAttr, tls, state);
     }
 
+    float side = 1.f;
     Vec3f T;
     if (me->mIspc.mTangentUseDefault) {
-        T = normalize(state.getdPds());
+        T = state.getNormalMapTangent(side);
     } else {
         T = evalVec3f(me, tangentAttr, tls, state);
     }
 
     Vec3f B;
     if (me->mIspc.mBitangentUseDefault) {
-        B = normalize(cross(N, T));
+        B = side * normalize(cross(N, T));
     } else {
         B = evalVec3f(me, bitangentAttr, tls, state);
     }

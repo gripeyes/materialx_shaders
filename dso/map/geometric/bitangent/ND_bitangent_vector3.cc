@@ -64,6 +64,7 @@ ND_bitangent_vector3::sample(const Map* self, moonray::shading::TLState *tls,
     Int indexValue;
     indexValue = evalInt(me, indexAttr, tls, state);
 
+    float side;
     Vec3f outValue, tangent, normal;
     outValue = Vec3f(0.0f, 0.0f, 0.0f);
     switch (spaceValue) {
@@ -82,13 +83,13 @@ ND_bitangent_vector3::sample(const Map* self, moonray::shading::TLState *tls,
         // object space
         case 1:
             // get tangent (in render space)
-            tangent = state.getdPds();
+            tangent = state.getNormalMapTangent(side);
 
             // get normal (in render space)
             normal = state.getN();
 
             // get the cross product
-            outValue = normalize(cross(normal, tangent));
+            outValue = side * normalize(cross(normal, tangent));
 
             // transform bitangent to object space
             outValue = me->mXform->transformNormal(ispc::SHADING_SPACE_RENDER, 
@@ -99,13 +100,13 @@ ND_bitangent_vector3::sample(const Map* self, moonray::shading::TLState *tls,
         // world space
         case 2:
             // get tangent (in render space)
-            tangent = state.getdPds();
+            tangent = state.getNormalMapTangent(side);
 
             // get normal (in render space)
             normal = state.getN();
 
             // get the cross product
-            outValue = normalize(cross(normal, tangent));
+            outValue = side * normalize(cross(normal, tangent));
 
             // transform tangent to world space
             outValue = me->mXform->transformNormal(ispc::SHADING_SPACE_RENDER, 
