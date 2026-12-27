@@ -1,5 +1,4 @@
 #! /usr/bin/env python3
-import scene_rdl2
 import os
 
 
@@ -157,10 +156,18 @@ def parseArgs():
     parser = argparse.ArgumentParser(description='Generate Python create functions for all scene classes')
     parser.add_argument('--output', '-o', type=str, dest='outputFilename', default='shaders.py', help='The file to write the create functions to')
     parser.add_argument('--prepend', '-p', type=str, dest='prependFilename', help='The file to prepend to the output file (should contain imports and utility functions)')
+    parser.add_argument('--tbb-allocator', help='Keep this shared TBB allocator resident until exit')
     return parser.parse_args()
 
 def main():
     args = parseArgs()
+    if args.tbb_allocator:
+        import ctypes
+        # The Houdini allocator must outlive the TBB shutdown callbacks, even
+        # after Python unloads the scene_rdl2 extension and its shader DSOs.
+        ctypes.CDLL(args.tbb_allocator, mode=os.RTLD_NOW | os.RTLD_LOCAL | os.RTLD_NODELETE)
+    import scene_rdl2
+
     global outfile
     dso_path = os.getenv('RDL2_DSO_PATH')
     print("RDL2_DSO_PATH: {}".format(dso_path), flush=True)
