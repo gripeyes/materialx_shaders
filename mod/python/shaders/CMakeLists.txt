@@ -55,13 +55,18 @@ if(APPLE AND HDMOONRAY_HOUDINI_INSTALL_DIR AND NOT MOONRAY_HOUDINI_RUNTIME_RELOC
     list(APPEND GENERATE_PYTHON_CREATE_FUNCTIONS_ENV "DYLD_LIBRARY_PATH=${tbb_override_dir}")
 endif()
 
+set(shader_generator_allocator_args "")
+if(MOONRAY_HOUDINI_RUNTIME_RELOCATED)
+    set(shader_generator_allocator_args --tbb-allocator "$<TARGET_FILE:TBB::tbbmalloc>")
+endif()
+
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/shaders.py
     COMMAND ${CMAKE_COMMAND} -E env
         "PYTHONPATH=${PYTHONPATH_WITH_SCENE_RDL2}"
         "RDL2_DSO_PATH=${CMAKE_BINARY_DIR}/rdl2dso:$ENV{RDL2_DSO_PATH}"
         ${GENERATE_PYTHON_CREATE_FUNCTIONS_ENV}
-        "${Python_EXECUTABLE}" "${GENERATE_PYTHON_CREATE_FUNCTIONS}" -o ${CMAKE_CURRENT_BINARY_DIR}/shaders.py
+        "${Python_EXECUTABLE}" "${GENERATE_PYTHON_CREATE_FUNCTIONS}" ${shader_generator_allocator_args} -o ${CMAKE_CURRENT_BINARY_DIR}/shaders.py
     COMMENT "Generating shaders.py"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../generate_python_create_functions/generate_python_create_functions"
     VERBATIM
