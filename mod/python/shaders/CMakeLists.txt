@@ -30,11 +30,41 @@ if (CMAKE_EXE_LINKER_FLAGS MATCHES "-fsanitize")
     endif()
 endif()
 
+# The shader generator can load DSOs using both the TBB ABI
+# aliases and Houdini's versioned install names. Resolve them to the SDK
+# copies without exposing unrelated Houdini libraries to dyld's override.
+if(APPLE AND HDMOONRAY_HOUDINI_INSTALL_DIR)
+    set(houdini_libraries "${HDMOONRAY_HOUDINI_INSTALL_DIR}/Frameworks/Houdini.framework/Libraries")
+    foreach(tbb_abi libtbb.12.dylib libtbbmalloc.2.dylib)
+        if(NOT EXISTS "${houdini_libraries}/${tbb_abi}" OR IS_DIRECTORY "${houdini_libraries}/${tbb_abi}")
+            message(FATAL_ERROR "Shader metadata generation requires ${houdini_libraries}/${tbb_abi}")
+        endif()
+    endforeach()
+    file(GLOB tbb_aliases LIST_DIRECTORIES FALSE RELATIVE "${houdini_libraries}"
+        "${houdini_libraries}/libtbb*.dylib")
+    string(SHA256 tbb_sdk_key "${houdini_libraries};${tbb_aliases}")
+    set(tbb_override_dir "${CMAKE_CURRENT_BINARY_DIR}/houdini-tbb/${tbb_sdk_key}")
+    file(MAKE_DIRECTORY "${tbb_override_dir}")
+    foreach(tbb_alias IN LISTS tbb_aliases)
+        if(NOT EXISTS "${houdini_libraries}/${tbb_alias}")
+            message(FATAL_ERROR "Broken Houdini TBB library alias ${houdini_libraries}/${tbb_alias}")
+        endif()
+        file(REAL_PATH "${houdini_libraries}/${tbb_alias}" tbb_library)
+        file(CREATE_LINK "${tbb_library}" "${tbb_override_dir}/${tbb_alias}" SYMBOLIC)
+    endforeach()
+    list(APPEND GENERATE_PYTHON_CREATE_FUNCTIONS_ENV "DYLD_LIBRARY_PATH=${tbb_override_dir}")
+endif()
+
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/shaders.py
-    COMMAND ${CMAKE_COMMAND} -E env PYTHONPATH=${PYTHONPATH_WITH_SCENE_RDL2} RDL2_DSO_PATH=${CMAKE_BINARY_DIR}/rdl2dso:$ENV{RDL2_DSO_PATH} ${GENERATE_PYTHON_CREATE_FUNCTIONS_ENV} "${Python_EXECUTABLE}" "${GENERATE_PYTHON_CREATE_FUNCTIONS}" -o ${CMAKE_CURRENT_BINARY_DIR}/shaders.py
+    COMMAND ${CMAKE_COMMAND} -E env
+        "PYTHONPATH=${PYTHONPATH_WITH_SCENE_RDL2}"
+        "RDL2_DSO_PATH=${CMAKE_BINARY_DIR}/rdl2dso:$ENV{RDL2_DSO_PATH}"
+        ${GENERATE_PYTHON_CREATE_FUNCTIONS_ENV}
+        "${Python_EXECUTABLE}" "${GENERATE_PYTHON_CREATE_FUNCTIONS}" -o ${CMAKE_CURRENT_BINARY_DIR}/shaders.py
     COMMENT "Generating shaders.py"
     DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../generate_python_create_functions/generate_python_create_functions"
+    VERBATIM
 )
 
 add_custom_target(
