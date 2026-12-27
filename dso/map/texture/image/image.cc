@@ -6,6 +6,7 @@
 #include <materialx_shaders/map/MtlxVariantTypes.h>
 #include <moonray/common/mcrt_macros/moonray_static_check.h>
 #include <moonray/rendering/shading/BasicTexture.h>
+#include <moonray/rendering/shading/TextureColorManagement.h>
 #include <moonray/rendering/shading/UdimTexture.h>
 #include <moonray/rendering/shading/MapApi.h>
 
@@ -186,6 +187,10 @@ SHADER_NAME::SHADER_NAME(
 void
 SHADER_NAME::update()
 {
+    const auto& authored = get(sourceColorSpaceAttr);
+    const std::string sourceSpace = moonray::shading::texture_color_management::isAuto(authored)
+        ? SOURCE_COLOR_SPACE : authored;
+
     mIspc.mDisableMode = (get(disableAttr) || (getenv("DISABLE_MATERIALX_STUBS") != nullptr));
     mIspc.mTexCoordUseDefault = (!getBinding(texcoordAttr) && isDefault(texcoordAttr));
 
@@ -254,7 +259,7 @@ SHADER_NAME::update()
                                       sLogEventRegistry,
                                       filename,
                                       GAMMA_MODE,
-                                      get(sourceColorSpaceAttr),
+                                      sourceSpace,
                                       wrapS,
                                       wrapT,
                                       true, // use default color
@@ -277,7 +282,7 @@ SHADER_NAME::update()
 
             if (!mTexture->update(get(fileAttr),
                               GAMMA_MODE,
-                              get(sourceColorSpaceAttr),
+                              sourceSpace,
                               wrapS,
                               wrapT,
                               true, // use default color
