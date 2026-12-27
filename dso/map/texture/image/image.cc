@@ -6,6 +6,7 @@
 #include <materialx_shaders/map/MtlxVariantTypes.h>
 #include <moonray/common/mcrt_macros/moonray_static_check.h>
 #include <moonray/rendering/shading/BasicTexture.h>
+#include <moonray/rendering/shading/TextureColorManagement.h>
 #include <moonray/rendering/shading/UdimTexture.h>
 #include <moonray/rendering/shading/MapApi.h>
 
@@ -97,6 +98,7 @@ MTLX_ATTR_DECLARE_BEGIN
     AttributeKey<Bool> disableAttr;
     AttributeKey<IN_TYPE> defaultAttr;
     AttributeKey<String> fileAttr;
+    AttributeKey<String> sourceColorSpaceAttr;
     AttributeKey<Int> filtertypeAttr;
     AttributeKey<Int> frameendactionAttr;
     AttributeKey<Int> frameoffsetAttr;
@@ -111,6 +113,8 @@ MTLX_ATTR_DEFINE_BEGIN
     disableAttr = sceneClass.declareAttribute<Bool>("disable", 0, FLAGS_NONE, INTERFACE_GENERIC, {});
     defaultAttr = sceneClass.declareAttribute<IN_TYPE>("default", IN_DEFAULT, FLAGS_BINDABLE, INTERFACE_GENERIC, {});
     fileAttr = sceneClass.declareAttribute<String>("file", FLAGS_NONE, INTERFACE_GENERIC, {});
+    sourceColorSpaceAttr = sceneClass.declareAttribute<String>(
+        "source_color_space", SOURCE_COLOR_SPACE, FLAGS_NONE, INTERFACE_GENERIC, {});
     filtertypeAttr = sceneClass.declareAttribute<Int>("filtertype", 0, FLAGS_ENUMERABLE, INTERFACE_GENERIC, {});
         sceneClass.setEnumValue(filtertypeAttr, 0, "closest");
         sceneClass.setEnumValue(filtertypeAttr, 2, "cubic");
@@ -183,6 +187,10 @@ SHADER_NAME::SHADER_NAME(
 void
 SHADER_NAME::update()
 {
+    const auto& authored = get(sourceColorSpaceAttr);
+    const std::string sourceSpace = moonray::shading::texture_color_management::isAuto(authored)
+        ? SOURCE_COLOR_SPACE : authored;
+
     mIspc.mDisableMode = (get(disableAttr) || (getenv("DISABLE_MATERIALX_STUBS") != nullptr));
     mIspc.mTexCoordUseDefault = (!getBinding(texcoordAttr) && isDefault(texcoordAttr));
 
@@ -230,7 +238,7 @@ SHADER_NAME::update()
     }
 
     // Update BasicTexture and make sure it is valid
-    if (hasChanged(fileAttr) ||
+    if (hasChanged(fileAttr) || hasChanged(sourceColorSpaceAttr) ||
         hasChanged(uaddressmodeAttr) ||
         hasChanged(vaddressmodeAttr)) {
         std::string errorStr;
@@ -251,7 +259,7 @@ SHADER_NAME::update()
                                       sLogEventRegistry,
                                       filename,
                                       GAMMA_MODE,
-                                      SOURCE_COLOR_SPACE,
+                                      sourceSpace,
                                       wrapS,
                                       wrapT,
                                       true, // use default color
@@ -274,7 +282,7 @@ SHADER_NAME::update()
 
             if (!mTexture->update(get(fileAttr),
                               GAMMA_MODE,
-                              SOURCE_COLOR_SPACE,
+                              sourceSpace,
                               wrapS,
                               wrapT,
                               true, // use default color
