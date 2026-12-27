@@ -61,6 +61,7 @@ ND_tangent_vector3::sample(const Map* self, moonray::shading::TLState *tls,
     Int indexValue;
     indexValue = evalInt(me, indexAttr, tls, state);
 
+    float side;
     Vec3f outValue;
     outValue = Vec3f(0.0f, 0.0f, 0.0f);
     switch (spaceValue) {
@@ -75,7 +76,7 @@ ND_tangent_vector3::sample(const Map* self, moonray::shading::TLState *tls,
         // object space
         case 1:
             // get tangent (in render space)
-            outValue = normalize(state.getdPds());
+            outValue = state.getNormalMapTangent(side);
             // transform tangent to object space
             outValue = me->mXform->transformNormal(ispc::SHADING_SPACE_RENDER, 
                                                    ispc::SHADING_SPACE_OBJECT,
@@ -85,7 +86,7 @@ ND_tangent_vector3::sample(const Map* self, moonray::shading::TLState *tls,
         // world space
         case 2:
             // get tangent (in render space)
-            outValue = normalize(state.getdPds());
+            outValue = state.getNormalMapTangent(side);
             // transform tangent to world space
             outValue = me->mXform->transformNormal(ispc::SHADING_SPACE_RENDER, 
                                                    ispc::SHADING_SPACE_WORLD,

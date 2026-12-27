@@ -29,6 +29,7 @@ sample(const uniform Map *            uniform  map,
     indexValue = evalIndexAttr(map, tls, state);
 
     varying Vec3f outValue = Vec3f_ctor(0.0f, 0.0f, 0.0f);
+    varying float side;
     varying Vec3f tangent, normal;
     switch (spaceValue) {
         // model space
@@ -45,13 +46,13 @@ sample(const uniform Map *            uniform  map,
         // object space
         case 1:
             // get tangent (in render space)
-            tangent = getdPds(state);
+            tangent = getNormalMapTangent(tls, state, side);
 
             // get normal (in render space)
             normal = getN(state);
 
             // get the cross product
-            outValue = normalize(cross(normal, tangent));
+            outValue = side * normalize(cross(normal, tangent));
 
             // transform bitangent to object space
             outValue = transformNormal(me->mXform,
@@ -63,13 +64,13 @@ sample(const uniform Map *            uniform  map,
         // world space
         case 2:
             // get tangent (in render space)
-            tangent = getdPds(state);
+            tangent = getNormalMapTangent(tls, state, side);
 
             // get normal (in render space)
             normal = getN(state);
 
             // get the cross product
-            outValue = normalize(cross(normal, tangent));
+            outValue = side * normalize(cross(normal, tangent));
 
             // transform bitangent to world space
             outValue = transformNormal(me->mXform,

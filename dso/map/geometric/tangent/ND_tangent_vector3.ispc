@@ -27,6 +27,7 @@ sample(const uniform Map *            uniform  map,
     varying int indexValue;
     indexValue = evalIndexAttr(map, tls, state);
 
+    varying float side;
     varying Vec3f outValue = Vec3f_ctor(0.0f, 0.0f, 0.0f);
     switch (spaceValue) {
         // model space
@@ -38,7 +39,7 @@ sample(const uniform Map *            uniform  map,
         // object space
         case 1:
             // get tangent (in render space)
-            outValue = normalize(getdPds(state));
+            outValue = getNormalMapTangent(tls, state, side);
             // transform tangent to object space
             outValue = transformNormal(me->mXform,
                                        SHADING_SPACE_RENDER,
@@ -49,7 +50,7 @@ sample(const uniform Map *            uniform  map,
         // world space
         case 2:
             // get tangent (in render space)
-            outValue = normalize(getdPds(state));
+            outValue = getNormalMapTangent(tls, state, side);
             // transform tangent to world space
             outValue = transformNormal(me->mXform,
                                        SHADING_SPACE_RENDER,
