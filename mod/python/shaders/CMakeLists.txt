@@ -33,7 +33,7 @@ endif()
 # The shader generator can load DSOs using both the TBB ABI
 # aliases and Houdini's versioned install names. Resolve them to the SDK
 # copies without exposing unrelated Houdini libraries to dyld's override.
-if(APPLE AND HDMOONRAY_HOUDINI_INSTALL_DIR)
+if(APPLE AND HDMOONRAY_HOUDINI_INSTALL_DIR AND NOT MOONRAY_HOUDINI_RUNTIME_RELOCATED)
     set(houdini_libraries "${HDMOONRAY_HOUDINI_INSTALL_DIR}/Frameworks/Houdini.framework/Libraries")
     foreach(tbb_abi libtbb.12.dylib libtbbmalloc.2.dylib)
         if(NOT EXISTS "${houdini_libraries}/${tbb_abi}" OR IS_DIRECTORY "${houdini_libraries}/${tbb_abi}")
